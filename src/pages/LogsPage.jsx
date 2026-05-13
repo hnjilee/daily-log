@@ -6,26 +6,41 @@ import LogEditor from '../components/LogEditor';
 
 export default function LogsPage() {
   const [logs, setLogs] = useState([
-    { id: 1, date: new Date(2026, 5, 1), title: 'log1', content: 'log1' },
-    { id: 2, date: new Date(2026, 5, 2), title: 'log2', content: 'log2' },
-    { id: 3, date: new Date(2026, 5, 3), title: 'log3', content: 'log3' },
+    {
+      id: 1,
+      date: new Date(2026, 5, 1).toDateString(),
+      title: 'log1',
+      content: 'log1',
+    },
+    {
+      id: 2,
+      date: new Date(2026, 5, 2).toDateString(),
+      title: 'log2',
+      content: 'log2',
+    },
+    {
+      id: 3,
+      date: new Date(2026, 5, 3).toDateString(),
+      title: 'log3',
+      content: 'log3',
+    },
   ]);
   const [draftLog, setDraftLog] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState('ALL');
 
   const filteredLogs = logs.filter(log => {
-    if (selectedDate === null) return true;
-    return log.date.toDateString() === selectedDate.toDateString();
+    if (selectedDate === 'ALL') return true;
+    return log.date === selectedDate;
   });
 
-  const validDates = logs.map(log => log.date);
+  const validDates = ['ALL', ...new Set(logs.map(log => log.date))];
 
   const handleClickLog = id =>
     setDraftLog({ ...logs.find(log => log.id === id) });
 
   const handleAddLog = () => {
     const draft = {
-      date: Date.now(),
+      date: new Date().toDateString(),
       title: '',
       content: '',
     };
@@ -50,8 +65,13 @@ export default function LogsPage() {
     setDraftLog(null);
   };
 
-  const handleDeleteLog = id => {
-    setLogs(prev => prev.filter(log => log.id !== id));
+  const handleDeleteLog = () => {
+    if (!draftLog.id) {
+      alert('추가 중에는 삭제할 수 없습니다');
+      return;
+    }
+
+    setLogs(prev => prev.filter(log => log.id !== draftLog.id));
     setDraftLog(null);
   };
 
@@ -66,7 +86,7 @@ export default function LogsPage() {
       <LogList
         logs={filteredLogs}
         onClickLog={handleClickLog}
-        onClickNewBtn={handleAddLog}
+        onAddLog={handleAddLog}
       />
       {draftLog && (
         <LogEditor
