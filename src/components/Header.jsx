@@ -1,13 +1,19 @@
 import { useContext } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
+import { signOut } from 'firebase/auth';
 
 export default function Header() {
-  const { currentUser, logout } = useContext(AuthContext);
+  const { currentUser, logout, auth } = useContext(AuthContext);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    logout();
+  };
 
   return (
     <>
-      {currentUser}
-      <button onClick={logout}>Logout</button>
+      {currentUser.displayName}
+      <button onClick={handleLogout}>Logout</button>
     </>
   );
 }
