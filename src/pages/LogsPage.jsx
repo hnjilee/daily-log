@@ -1,30 +1,16 @@
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import Header from '../components/Header';
 import Calendar from '../components/Calendar';
 import LogList from '../components/LogList';
 import LogEditor from '../components/LogEditor';
+import { addDoc, collection, getDocs } from 'firebase/firestore';
+import { db } from '../firebase/firebase';
+import { AuthContext } from '../contexts/AuthContext';
 
 export default function LogsPage() {
-  const [logs, setLogs] = useState([
-    {
-      id: 1,
-      date: new Date(2026, 5, 1).toDateString(),
-      title: 'log1',
-      content: 'log1',
-    },
-    {
-      id: 2,
-      date: new Date(2026, 5, 2).toDateString(),
-      title: 'log2',
-      content: 'log2',
-    },
-    {
-      id: 3,
-      date: new Date(2026, 5, 3).toDateString(),
-      title: 'log3',
-      content: 'log3',
-    },
-  ]);
+  const { currentUser } = useContext(AuthContext);
+
+  const [logs, setLogs] = useState([]);
   const [draftLog, setDraftLog] = useState(null);
   const [selectedDate, setSelectedDate] = useState('ALL');
 
@@ -34,6 +20,17 @@ export default function LogsPage() {
   });
 
   const validDates = ['ALL', ...new Set(logs.map(log => log.date))];
+
+  useEffect(() => {
+    async function fetchLogs() {
+      const querySnapshot = await getDocs(
+        collection(db, 'users', currentUser.uid, 'logs'),
+      );
+      setLogs(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    }
+
+    fetchLogs();
+  }, [currentUser.uid]);
 
   const handleClickLog = id =>
     setDraftLog({ ...logs.find(log => log.id === id) });
@@ -50,11 +47,17 @@ export default function LogsPage() {
   const handleChangeDraft = patch =>
     setDraftLog(prev => ({ ...prev, ...patch }));
 
-  const handleSaveLog = () => {
+  const handleSaveLog = async () => {
     if (!draftLog.id) {
       // create
       const draft = { ...draftLog, id: crypto.randomUUID() };
       setLogs(prev => [...prev, draft]);
+
+      try {
+        await addDoc(collection(db, 'users', currentUser.uid, 'logs'), draft);
+      } catch (e) {
+        console.error('Error adding document: ', e);
+      }
     } else {
       // update
       setLogs(prev =>
