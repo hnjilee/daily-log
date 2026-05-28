@@ -3,7 +3,14 @@ import Header from '../components/Header';
 import Calendar from '../components/Calendar';
 import LogList from '../components/LogList';
 import LogEditor from '../components/LogEditor';
-import { addDoc, collection, getDocs } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  updateDoc,
+} from 'firebase/firestore';
 import { db } from '../firebase/firebase';
 import { AuthContext } from '../contexts/AuthContext';
 
@@ -26,7 +33,7 @@ export default function LogsPage() {
       const querySnapshot = await getDocs(
         collection(db, 'users', currentUser.uid, 'logs'),
       );
-      setLogs(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setLogs(querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
     }
 
     fetchLogs();
@@ -48,34 +55,44 @@ export default function LogsPage() {
     setDraftLog(prev => ({ ...prev, ...patch }));
 
   const handleSaveLog = async () => {
-    if (!draftLog.id) {
-      // create
-      const draft = { ...draftLog, id: crypto.randomUUID() };
-      setLogs(prev => [...prev, draft]);
-
-      try {
-        await addDoc(collection(db, 'users', currentUser.uid, 'logs'), draft);
-      } catch (e) {
-        console.error('Error adding document: ', e);
+    try {
+      if (!draftLog.id) {
+        // create
+        const logRef = await addDoc(
+          collection(db, 'users', currentUser.uid, 'logs'),
+          draftLog,
+        );
+        setLogs(prev => [...prev, { ...draftLog, id: logRef.id }]);
+      } else {
+        // update
+        const logRef = doc(db, 'users', currentUser.uid, 'logs', draftLog.id);
+        await updateDoc(logRef, { ...draftLog });
+        setLogs(prev =>
+          prev.map(log => (log.id === draftLog.id ? draftLog : log)),
+        );
       }
-    } else {
-      // update
-      setLogs(prev =>
-        prev.map(log => (log.id === draftLog.id ? draftLog : log)),
-      );
+    } catch (e) {
+      console.error('Error saving document: ', e);
+    } finally {
+      setDraftLog(null);
     }
-
-    setDraftLog(null);
   };
 
-  const handleDeleteLog = () => {
+  const handleDeleteLog = async () => {
     if (!draftLog.id) {
       alert('추가 중에는 삭제할 수 없습니다');
       return;
     }
 
-    setLogs(prev => prev.filter(log => log.id !== draftLog.id));
-    setDraftLog(null);
+    try {
+      const logRef = doc(db, 'users', currentUser.uid, 'logs', draftLog.id);
+      await deleteDoc(logRef);
+      setLogs(prev => prev.filter(log => log.id !== draftLog.id));
+    } catch (e) {
+      console.error('Error deleting document: ', e);
+    } finally {
+      setDraftLog(null);
+    }
   };
 
   return (
