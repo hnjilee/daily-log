@@ -3,16 +3,8 @@ import Header from '../components/Header';
 import Calendar from '../components/Calendar';
 import LogList from '../components/LogList';
 import LogEditor from '../components/LogEditor';
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  updateDoc,
-} from 'firebase/firestore';
-import { db } from '../firebase/firebase';
 import { AuthContext } from '../contexts/AuthContext';
+import { createLog, deleteLog, getLogs, updateLog } from '../apis/logs';
 
 export default function LogsPage() {
   const { currentUser } = useContext(AuthContext);
@@ -30,10 +22,8 @@ export default function LogsPage() {
 
   useEffect(() => {
     async function fetchLogs() {
-      const querySnapshot = await getDocs(
-        collection(db, 'users', currentUser.uid, 'logs'),
-      );
-      setLogs(querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
+      const logs = await getLogs(currentUser.uid);
+      setLogs(logs);
     }
 
     fetchLogs();
@@ -58,15 +48,11 @@ export default function LogsPage() {
     try {
       if (!draftLog.id) {
         // create
-        const logRef = await addDoc(
-          collection(db, 'users', currentUser.uid, 'logs'),
-          draftLog,
-        );
+        const logRef = await createLog(currentUser.uid, draftLog);
         setLogs(prev => [...prev, { ...draftLog, id: logRef.id }]);
       } else {
         // update
-        const logRef = doc(db, 'users', currentUser.uid, 'logs', draftLog.id);
-        await updateDoc(logRef, { ...draftLog });
+        await updateLog(currentUser.uid, draftLog);
         setLogs(prev =>
           prev.map(log => (log.id === draftLog.id ? draftLog : log)),
         );
@@ -85,8 +71,7 @@ export default function LogsPage() {
     }
 
     try {
-      const logRef = doc(db, 'users', currentUser.uid, 'logs', draftLog.id);
-      await deleteDoc(logRef);
+      await deleteLog(currentUser.uid, draftLog.id);
       setLogs(prev => prev.filter(log => log.id !== draftLog.id));
     } catch (e) {
       console.error('Error deleting document: ', e);
