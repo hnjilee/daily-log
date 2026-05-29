@@ -18,6 +18,10 @@ export default function LogsPage() {
     save: false,
     delete: false,
   });
+  const [error, setError] = useState({
+    global: null,
+    form: null,
+  });
 
   const filteredLogs = logs.filter(log => {
     if (selectedDate === 'ALL') return true;
@@ -33,6 +37,11 @@ export default function LogsPage() {
 
         const logs = await getLogs(currentUser.uid);
         setLogs(logs);
+      } catch (err) {
+        setError(prev => ({
+          ...prev,
+          global: '로그를 불러오는 데 실패했습니다',
+        }));
       } finally {
         setLoading(prev => ({ ...prev, fetch: false }));
       }
@@ -41,10 +50,14 @@ export default function LogsPage() {
     fetchLogs();
   }, [currentUser.uid]);
 
-  const handleClickLog = id =>
+  const handleClickLog = id => {
+    setError(prev => ({ ...prev, form: null }));
     setDraftLog({ ...logs.find(log => log.id === id) });
+  };
 
   const handleAddLog = () => {
+    setError(prev => ({ ...prev, form: null }));
+
     const draft = {
       date: new Date().toDateString(),
       title: '',
@@ -58,6 +71,7 @@ export default function LogsPage() {
 
   const handleSaveLog = async () => {
     try {
+      setError(prev => ({ ...prev, form: null }));
       setLoading(prev => ({ ...prev, save: true }));
 
       if (!draftLog.id) {
@@ -71,10 +85,14 @@ export default function LogsPage() {
           prev.map(log => (log.id === draftLog.id ? draftLog : log)),
         );
       }
-    } catch (e) {
-      console.error('Error saving document: ', e);
-    } finally {
+
       setDraftLog(null);
+    } catch (err) {
+      setError(prev => ({
+        ...prev,
+        form: '저장에 실패했습니다',
+      }));
+    } finally {
       setLoading(prev => ({ ...prev, save: false }));
     }
   };
@@ -86,14 +104,19 @@ export default function LogsPage() {
     }
 
     try {
+      setError(prev => ({ ...prev, form: null }));
       setLoading(prev => ({ ...prev, delete: true }));
 
       await deleteLog(currentUser.uid, draftLog.id);
       setLogs(prev => prev.filter(log => log.id !== draftLog.id));
-    } catch (e) {
-      console.error('Error deleting document: ', e);
-    } finally {
+
       setDraftLog(null);
+    } catch (err) {
+      setError(prev => ({
+        ...prev,
+        form: '삭제에 실패했습니다',
+      }));
+    } finally {
       setLoading(prev => ({ ...prev, delete: false }));
     }
   };
@@ -103,6 +126,11 @@ export default function LogsPage() {
   return (
     <>
       <Header />
+      {error.global && (
+        <div>
+          <p style={{ color: 'red' }}>{error.global}</p>
+        </div>
+      )}
       <Calendar
         dates={validDates}
         selectedDate={selectedDate}
@@ -117,6 +145,7 @@ export default function LogsPage() {
         <LogEditor
           draftLog={draftLog}
           loading={loading}
+          error={error.form}
           onChangeDraft={handleChangeDraft}
           onSaveLog={handleSaveLog}
           onDeleteLog={handleDeleteLog}

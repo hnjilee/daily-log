@@ -1,6 +1,7 @@
 export default function LogEditor({
   draftLog,
   loading,
+  error,
   onChangeDraft,
   onSaveLog,
   onDeleteLog,
@@ -19,6 +20,11 @@ export default function LogEditor({
 
   return (
     <form onSubmit={handleSubmit}>
+      {error && (
+        <div>
+          <p style={{ color: 'red' }}>{error}</p>
+        </div>
+      )}
       <input
         type='text'
         name='title'
