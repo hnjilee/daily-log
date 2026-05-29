@@ -5,6 +5,7 @@ export default function LogEditor({
   onChangeDraft,
   onSaveLog,
   onDeleteLog,
+  onRetry,
 }) {
   const pending = loading.save || loading.delete;
 
@@ -23,6 +24,9 @@ export default function LogEditor({
       {error && (
         <div>
           <p style={{ color: 'red' }}>{error}</p>
+          <button type='button' onClick={onRetry}>
+            재시도
+          </button>
         </div>
       )}
       <input

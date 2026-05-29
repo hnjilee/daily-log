@@ -1,11 +1,11 @@
 import { useContext, useEffect, useState } from 'react';
-import Header from '../components/Header';
-import Calendar from '../components/Calendar';
-import LogList from '../components/LogList';
-import LogEditor from '../components/LogEditor';
-import { AuthContext } from '../contexts/AuthContext';
-import { createLog, deleteLog, getLogs, updateLog } from '../apis/logs';
-import Loading from '../components/Loading';
+import Header from '../components/Header.jsx';
+import Calendar from '../components/Calendar.jsx';
+import LogList from '../components/LogList.jsx';
+import LogEditor from '../components/LogEditor.jsx';
+import { AuthContext } from '../contexts/AuthContext.js';
+import { createLog, deleteLog, getLogs, updateLog } from '../apis/logs.js';
+import Loading from '../components/Loading.jsx';
 
 export default function LogsPage() {
   const { currentUser } = useContext(AuthContext);
@@ -22,6 +22,7 @@ export default function LogsPage() {
     global: null,
     form: null,
   });
+  const [retryAction, setRetryAction] = useState(null);
 
   const filteredLogs = logs.filter(log => {
     if (selectedDate === 'ALL') return true;
@@ -30,23 +31,24 @@ export default function LogsPage() {
 
   const validDates = ['ALL', ...new Set(logs.map(log => log.date))];
 
-  useEffect(() => {
-    async function fetchLogs() {
-      try {
-        setLoading(prev => ({ ...prev, fetch: true }));
+  async function fetchLogs() {
+    try {
+      setError(prev => ({ ...prev, global: null }));
+      setLoading(prev => ({ ...prev, fetch: true }));
 
-        const logs = await getLogs(currentUser.uid);
-        setLogs(logs);
-      } catch (err) {
-        setError(prev => ({
-          ...prev,
-          global: '로그를 불러오는 데 실패했습니다',
-        }));
-      } finally {
-        setLoading(prev => ({ ...prev, fetch: false }));
-      }
+      const logs = await getLogs(currentUser.uid);
+      setLogs(logs);
+    } catch (err) {
+      setError(prev => ({
+        ...prev,
+        global: '로그를 불러오는 데 실패했습니다',
+      }));
+    } finally {
+      setLoading(prev => ({ ...prev, fetch: false }));
     }
+  }
 
+  useEffect(() => {
     fetchLogs();
   }, [currentUser.uid]);
 
@@ -70,6 +72,7 @@ export default function LogsPage() {
     setDraftLog(prev => ({ ...prev, ...patch }));
 
   const handleSaveLog = async () => {
+    console.log('saving...');
     try {
       setError(prev => ({ ...prev, form: null }));
       setLoading(prev => ({ ...prev, save: true }));
@@ -92,6 +95,7 @@ export default function LogsPage() {
         ...prev,
         form: '저장에 실패했습니다',
       }));
+      setRetryAction(() => handleSaveLog);
     } finally {
       setLoading(prev => ({ ...prev, save: false }));
     }
@@ -102,7 +106,7 @@ export default function LogsPage() {
       alert('추가 중에는 삭제할 수 없습니다');
       return;
     }
-
+    console.log('deleting...');
     try {
       setError(prev => ({ ...prev, form: null }));
       setLoading(prev => ({ ...prev, delete: true }));
@@ -116,9 +120,16 @@ export default function LogsPage() {
         ...prev,
         form: '삭제에 실패했습니다',
       }));
+      setRetryAction(() => handleDeleteLog);
     } finally {
       setLoading(prev => ({ ...prev, delete: false }));
     }
+  };
+
+  const handleRetry = () => {
+    if (!retryAction) return;
+    retryAction();
+    setRetryAction(null);
   };
 
   if (loading.fetch) return <Loading message='불러오는 중...' />;
@@ -129,6 +140,10 @@ export default function LogsPage() {
       {error.global && (
         <div>
           <p style={{ color: 'red' }}>{error.global}</p>
+          <button onClick={fetchLogs}>재시도</button>
+          <button onClick={() => setError(prev => ({ ...prev, global: null }))}>
+            닫기
+          </button>
         </div>
       )}
       <Calendar
@@ -149,6 +164,7 @@ export default function LogsPage() {
           onChangeDraft={handleChangeDraft}
           onSaveLog={handleSaveLog}
           onDeleteLog={handleDeleteLog}
+          onRetry={handleRetry}
         />
       )}
     </>
