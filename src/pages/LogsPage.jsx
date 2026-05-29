@@ -5,6 +5,7 @@ import LogList from '../components/LogList';
 import LogEditor from '../components/LogEditor';
 import { AuthContext } from '../contexts/AuthContext';
 import { createLog, deleteLog, getLogs, updateLog } from '../apis/logs';
+import Loading from '../components/Loading';
 
 export default function LogsPage() {
   const { currentUser } = useContext(AuthContext);
@@ -12,6 +13,11 @@ export default function LogsPage() {
   const [logs, setLogs] = useState([]);
   const [draftLog, setDraftLog] = useState(null);
   const [selectedDate, setSelectedDate] = useState('ALL');
+  const [loading, setLoading] = useState({
+    fetch: false,
+    save: false,
+    delete: false,
+  });
 
   const filteredLogs = logs.filter(log => {
     if (selectedDate === 'ALL') return true;
@@ -22,8 +28,14 @@ export default function LogsPage() {
 
   useEffect(() => {
     async function fetchLogs() {
-      const logs = await getLogs(currentUser.uid);
-      setLogs(logs);
+      try {
+        setLoading(prev => ({ ...prev, fetch: true }));
+
+        const logs = await getLogs(currentUser.uid);
+        setLogs(logs);
+      } finally {
+        setLoading(prev => ({ ...prev, fetch: false }));
+      }
     }
 
     fetchLogs();
@@ -46,6 +58,8 @@ export default function LogsPage() {
 
   const handleSaveLog = async () => {
     try {
+      setLoading(prev => ({ ...prev, save: true }));
+
       if (!draftLog.id) {
         // create
         const logRef = await createLog(currentUser.uid, draftLog);
@@ -61,6 +75,7 @@ export default function LogsPage() {
       console.error('Error saving document: ', e);
     } finally {
       setDraftLog(null);
+      setLoading(prev => ({ ...prev, save: false }));
     }
   };
 
@@ -71,14 +86,19 @@ export default function LogsPage() {
     }
 
     try {
+      setLoading(prev => ({ ...prev, delete: true }));
+
       await deleteLog(currentUser.uid, draftLog.id);
       setLogs(prev => prev.filter(log => log.id !== draftLog.id));
     } catch (e) {
       console.error('Error deleting document: ', e);
     } finally {
       setDraftLog(null);
+      setLoading(prev => ({ ...prev, delete: false }));
     }
   };
+
+  if (loading.fetch) return <Loading message='불러오는 중...' />;
 
   return (
     <>
@@ -96,6 +116,7 @@ export default function LogsPage() {
       {draftLog && (
         <LogEditor
           draftLog={draftLog}
+          loading={loading}
           onChangeDraft={handleChangeDraft}
           onSaveLog={handleSaveLog}
           onDeleteLog={handleDeleteLog}

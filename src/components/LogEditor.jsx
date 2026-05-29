@@ -1,9 +1,12 @@
 export default function LogEditor({
   draftLog,
+  loading,
   onChangeDraft,
   onSaveLog,
   onDeleteLog,
 }) {
+  const pending = loading.save || loading.delete;
+
   const handleChange = e => {
     const { name, value } = e.target;
     onChangeDraft({ [name]: value });
@@ -29,9 +32,11 @@ export default function LogEditor({
         onChange={handleChange}
         placeholder='content'
       ></textarea>
-      <button type='submit'>저장</button>
-      <button type='button' onClick={onDeleteLog}>
-        삭제
+      <button type='submit' disabled={pending}>
+        {loading.save ? '저장 중...' : '저장'}
+      </button>
+      <button type='button' onClick={onDeleteLog} disabled={pending}>
+        {loading.delete ? '삭제 중...' : '삭제'}
       </button>
     </form>
   );
