@@ -277,3 +277,40 @@ button:focus-visible {
   display: flex;
   gap: var(--space-2);
 }
+
+/* 반응형 */
+
+/* 태블릿 */
+@media (max-width: 1200px) {
+  .calendar {
+    width: 20%;
+  }
+
+  .list {
+    width: 30%;
+  }
+}
+
+/* 모바일 */
+@media (max-width: 768px) {
+  .logs main {
+    flex-direction: column;
+  }
+
+  .calendar,
+  .list,
+  .editor {
+    width: 100%;
+  }
+
+  .calendar,
+  .list {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .list-item {
+    border-bottom: none;
+    border-top: 1px solid var(--color-border);
+  }
+}
