@@ -4,6 +4,7 @@ import LogList from '../components/LogList.jsx';
 import LogEditor from '../components/LogEditor.jsx';
 import Loading from '../components/Loading.jsx';
 import useLogs from '../hooks/useLogs.js';
+import ErrorModal from '../components/ErrorModal.jsx';
 
 export default function LogsPage() {
   const {
@@ -29,14 +30,14 @@ export default function LogsPage() {
 
   return (
     <div className='logs'>
-      <Header />
       {error.global && (
-        <div>
-          <p style={{ color: 'red' }}>{error.global}</p>
-          <button onClick={fetchLogs}>재시도</button>
-          <button onClick={handleCloseErrorMsg}>닫기</button>
-        </div>
+        <ErrorModal
+          error={error.global}
+          onRetry={fetchLogs}
+          onClose={handleCloseErrorMsg}
+        />
       )}
+      <Header />
       <main>
         <div className='calendar'>
           <Calendar

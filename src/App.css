@@ -99,6 +99,19 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* 로딩 */
+.loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 /* LoginPage */
 .login {
   display: flex;
@@ -138,13 +151,35 @@ button:focus-visible {
   flex: 1;
 }
 
-.overlay {
+/* 에러 */
+.error-modal {
   position: fixed;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
+  background-color: rgb(255, 255, 255, 0.7);
+
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.error-modal-content {
+  text-align: center;
+  padding: var(--space-4);
+  min-width: 280px;
+  border: 1px solid var(--color-border);
+  background: white;
+}
+
+.error-modal-content p {
+  font-size: var(--font-size-md);
+  color: var(--color-danger);
+}
+
+.error-modal-content button {
+  margin: var(--space-1);
 }
 
 /* 헤더 */
