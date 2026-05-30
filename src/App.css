@@ -2,6 +2,16 @@
   /* Color */
   --color-border: #dddddd;
 
+  --color-text-primary: #222222;
+  --color-text-secondary: #888888;
+
+  /* Font Size */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+
   /* Spacing */
   --space-1: 4px;
   --space-2: 8px;
@@ -90,6 +100,11 @@ ul {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.list p {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
 }
 
 /* 에디터 */
