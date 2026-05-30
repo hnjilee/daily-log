@@ -22,7 +22,7 @@ export default function LogEditor({
   return (
     <form onSubmit={handleSubmit}>
       {error && (
-        <div>
+        <div className='error'>
           <p style={{ color: 'red' }}>{error}</p>
           <button type='button' onClick={onRetry}>
             재시도
@@ -42,12 +42,14 @@ export default function LogEditor({
         onChange={handleChange}
         placeholder='content'
       ></textarea>
-      <button type='submit' disabled={pending}>
-        {loading.save ? '저장 중...' : '저장'}
-      </button>
-      <button type='button' onClick={onDeleteLog} disabled={pending}>
-        {loading.delete ? '삭제 중...' : '삭제'}
-      </button>
+      <footer>
+        <button type='submit' disabled={pending}>
+          {loading.save ? '저장 중...' : '저장'}
+        </button>
+        <button type='button' onClick={onDeleteLog} disabled={pending}>
+          {loading.delete ? '삭제 중...' : '삭제'}
+        </button>
+      </footer>
     </form>
   );
 }

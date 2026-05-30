@@ -11,9 +11,9 @@ export default function Header() {
   };
 
   return (
-    <>
+    <header>
       {currentUser.displayName}
-      <button onClick={handleLogout}>Logout</button>
-    </>
+      <button onClick={handleLogout}>로그아웃</button>
+    </header>
   );
 }

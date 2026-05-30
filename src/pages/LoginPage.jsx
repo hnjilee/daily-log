@@ -10,5 +10,10 @@ export default function LoginPage() {
     await signInWithPopup(auth, provider);
   };
 
-  return <button onClick={handleLogin}>Login</button>;
+  return (
+    <div className='login'>
+      <h1>로그인</h1>
+      <button onClick={handleLogin}>구글 계정으로 로그인</button>
+    </div>
+  );
 }

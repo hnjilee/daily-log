@@ -1,5 +1,65 @@
-.selected {
-  background-color: aquamarine;
+:root {
+  /* Color */
+  --color-border: #dddddd;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+}
+
+/* 태그 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* LoginPage */
+.login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* LogsPage */
+
+/* 전체 레이아웃 */
+.logs {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.logs main {
+  flex: 1;
+  display: flex;
+}
+
+.calendar,
+.list,
+.editor {
+  padding: var(--space-4);
+}
+
+.calendar,
+.list {
+  width: 25%;
+  border-right: 1px solid var(--color-border);
+}
+
+.editor {
+  flex: 1;
 }
 
 .overlay {
@@ -9,4 +69,52 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* 헤더 */
+.logs > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* 캘린더 */
+.selected {
+  background-color: aquamarine;
+}
+
+/* 리스트 */
+.list header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 에디터 */
+.editor form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.editor .error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.editor input,
+.editor textarea {
+  padding: var(--space-2);
+}
+
+.editor textarea {
+  min-height: 200px;
+}
+
+.editor footer {
+  display: flex;
+  gap: var(--space-2);
 }

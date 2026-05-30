@@ -28,7 +28,7 @@ export default function LogsPage() {
   if (loading.fetch) return <Loading message='불러오는 중...' />;
 
   return (
-    <>
+    <div className='logs'>
       <Header />
       {error.global && (
         <div>
@@ -37,27 +37,35 @@ export default function LogsPage() {
           <button onClick={handleCloseErrorMsg}>닫기</button>
         </div>
       )}
-      <Calendar
-        dates={validDates}
-        selectedDate={selectedDate}
-        onClickDate={setSelectedDate}
-      />
-      <LogList
-        logs={filteredLogs}
-        onClickLog={handleClickLog}
-        onAddLog={handleAddLog}
-      />
-      {draftLog && (
-        <LogEditor
-          draftLog={draftLog}
-          loading={loading}
-          error={error.form}
-          onChangeDraft={handleChangeDraft}
-          onSaveLog={handleSaveLog}
-          onDeleteLog={handleDeleteLog}
-          onRetry={handleRetry}
-        />
-      )}
-    </>
+      <main>
+        <div className='calendar'>
+          <Calendar
+            dates={validDates}
+            selectedDate={selectedDate}
+            onClickDate={setSelectedDate}
+          />
+        </div>
+        <div className='list'>
+          <LogList
+            logs={filteredLogs}
+            onClickLog={handleClickLog}
+            onAddLog={handleAddLog}
+          />
+        </div>
+        <div className='editor'>
+          {draftLog && (
+            <LogEditor
+              draftLog={draftLog}
+              loading={loading}
+              error={error.form}
+              onChangeDraft={handleChangeDraft}
+              onSaveLog={handleSaveLog}
+              onDeleteLog={handleDeleteLog}
+              onRetry={handleRetry}
+            />
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
