@@ -5,6 +5,9 @@
   --color-text-primary: #222222;
   --color-text-secondary: #888888;
 
+  --color-primary: #e6f0ff;
+  --color-primary-light: #f0f4ff;
+
   /* Font Size */
   --font-size-xs: 12px;
   --font-size-sm: 13px;
@@ -17,6 +20,27 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+}
+
+/* 타이포그래피 */
+h1 {
+  font-size: var(--font-size-xl);
+  margin: var(--space-3) 0;
+}
+
+h2 {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 /* 태그 */
@@ -91,8 +115,14 @@ ul {
 }
 
 /* 캘린더 */
-.selected {
-  background-color: aquamarine;
+.calendar-item {
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.calendar-item.selected {
+  background-color: var(--color-primary);
+  font-weight: bold;
 }
 
 /* 리스트 */
@@ -102,7 +132,31 @@ ul {
   align-items: center;
 }
 
-.list p {
+.list-item {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.list-item:hover {
+  background-color: var(--color-primary-light);
+}
+
+.list-item.selected {
+  background-color: var(--color-primary);
+}
+
+.list-item p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.list-empty {
+  padding: var(--space-4);
+  text-align: center;
   font-size: var(--font-size-md);
   color: var(--color-text-secondary);
 }

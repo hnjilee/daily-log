@@ -6,7 +6,7 @@ export default function Calendar({ dates, selectedDate, onClickDate }) {
           <li
             key={date}
             onClick={() => onClickDate(date)}
-            className={date === selectedDate ? 'selected' : ''}
+            className={`calendar-item ${date === selectedDate ? 'selected' : ''}`}
           >
             {date}
           </li>

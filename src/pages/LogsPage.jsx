@@ -48,6 +48,7 @@ export default function LogsPage() {
         <div className='list'>
           <LogList
             logs={filteredLogs}
+            selectedLogId={draftLog?.id}
             onClickLog={handleClickLog}
             onAddLog={handleAddLog}
           />
