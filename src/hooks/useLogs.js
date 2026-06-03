@@ -1,6 +1,8 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import { createLog, deleteLog, getLogs, updateLog } from '../apis/logs';
+import dayjs from '../lib/dayjs';
+import { LOG_DATE_FORMAT } from '../constants/date';
 
 export default function useLogs() {
   /* 컨텍스트 & 상태 */
@@ -63,7 +65,7 @@ export default function useLogs() {
     setError(prev => ({ ...prev, form: null }));
 
     const draft = {
-      date: new Date().toDateString(),
+      date: dayjs().format(LOG_DATE_FORMAT),
       title: '',
       content: '',
     };

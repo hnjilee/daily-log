@@ -130,7 +130,7 @@ button:focus-visible {
   height: 100vh;
 }
 
-.logs main {
+.logs > main {
   flex: 1;
   display: flex;
 }
@@ -192,14 +192,66 @@ button:focus-visible {
 }
 
 /* 캘린더 */
-.calendar-item {
-  padding: var(--space-2) var(--space-3);
+.calendar-container {
+  width: 100%;
+}
+
+/* 캘린더 헤더 */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-header button {
+  border: none;
+}
+
+.calendar-header span {
+  font-size: var(--font-size-md);
+  font-weight: bold;
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 
-.calendar-item.selected {
+/* 캘린더 메인 */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: 100%;
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+
+.sun {
+  color: var(--color-danger);
+}
+
+.weekdays {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.date {
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.date:hover {
+  background-color: var(--color-primary-light);
+}
+
+.notThisMonth {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.valid {
+  background-color: var(--color-bg-hover);
+}
+
+.date.selected {
   background-color: var(--color-primary);
-  font-weight: bold;
 }
 
 /* 리스트 */

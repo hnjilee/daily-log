@@ -1,3 +1,5 @@
+import dayjs from '../lib/dayjs';
+
 export default function LogList({ logs, selectedLogId, onClickLog, onAddLog }) {
   return (
     <>
@@ -14,7 +16,7 @@ export default function LogList({ logs, selectedLogId, onClickLog, onAddLog }) {
               className={`list-item ${id === selectedLogId ? 'selected' : ''}`}
             >
               <h2>{title}</h2>
-              <span>{date}</span>
+              <span>{dayjs(date).format('YYYY년 M월 D일')}</span>
               <p>{content}</p>
             </li>
           ))}

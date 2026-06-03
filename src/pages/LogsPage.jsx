@@ -41,7 +41,7 @@ export default function LogsPage() {
       <main>
         <div className='calendar'>
           <Calendar
-            dates={validDates}
+            validDates={validDates}
             selectedDate={selectedDate}
             onClickDate={setSelectedDate}
           />
