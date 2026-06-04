@@ -9,15 +9,15 @@ export default function LogList({ logs, selectedLogId, onClickLog, onAddLog }) {
       </header>
       {logs.length > 0 ? (
         <ul>
-          {logs.map(({ id, date, title, content }) => (
+          {logs.map(log => (
             <li
-              key={id}
-              onClick={() => onClickLog(id)}
-              className={`list-item ${id === selectedLogId ? 'selected' : ''}`}
+              key={log.id}
+              onClick={() => onClickLog(log)}
+              className={`list-item ${log.id === selectedLogId ? 'selected' : ''}`}
             >
-              <h2>{title}</h2>
-              <span>{dayjs(date).format('YYYY년 M월 D일')}</span>
-              <p>{content}</p>
+              <h2>{log.title}</h2>
+              <span>{dayjs(log.date.toDate()).format('YYYY년 M월 D일')}</span>
+              <p>{log.content}</p>
             </li>
           ))}
         </ul>

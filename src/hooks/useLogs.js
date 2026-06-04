@@ -26,10 +26,16 @@ export default function useLogs() {
 
   const filteredLogs = logs.filter(log => {
     if (!selectedDate) return true;
-    return log.date === selectedDate;
+    return dayjs(log.date.toDate()).format(LOG_DATE_FORMAT) === selectedDate;
   });
 
-  const validDates = useMemo(() => new Set(logs.map(log => log.date)), [logs]);
+  const validDates = useMemo(
+    () =>
+      new Set(
+        logs.map(log => dayjs(log.date.toDate()).format(LOG_DATE_FORMAT)),
+      ),
+    [logs],
+  );
 
   /* logs 데이터 요청 */
 
@@ -56,9 +62,12 @@ export default function useLogs() {
 
   /* 이벤트 처리 함수 */
 
-  const handleClickLog = id => {
+  const handleClickLog = log => {
     setError(prev => ({ ...prev, form: null }));
-    setDraftLog({ ...logs.find(log => log.id === id) });
+    setDraftLog({
+      ...log,
+      date: dayjs(log.date.toDate()).format(LOG_DATE_FORMAT),
+    });
   };
 
   const handleAddLog = () => {
@@ -83,16 +92,13 @@ export default function useLogs() {
 
       if (!draftLog.id) {
         // create
-        const logRef = await createLog(currentUser.uid, draftLog);
-        setLogs(prev => [...prev, { ...draftLog, id: logRef.id }]);
+        await createLog(currentUser.uid, draftLog);
       } else {
         // update
         await updateLog(currentUser.uid, draftLog);
-        setLogs(prev =>
-          prev.map(log => (log.id === draftLog.id ? draftLog : log)),
-        );
       }
 
+      await fetchLogs();
       setDraftLog(null);
     } catch (err) {
       setError(prev => ({
