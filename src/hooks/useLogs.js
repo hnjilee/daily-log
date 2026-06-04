@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import { createLog, deleteLog, getLogs, updateLog } from '../apis/logs';
 import dayjs from '../lib/dayjs';
@@ -10,7 +10,7 @@ export default function useLogs() {
   const { currentUser } = useContext(AuthContext);
   const [logs, setLogs] = useState([]);
   const [draftLog, setDraftLog] = useState(null);
-  const [selectedDate, setSelectedDate] = useState('ALL');
+  const [selectedDate, setSelectedDate] = useState(null);
   const [loading, setLoading] = useState({
     fetch: false,
     save: false,
@@ -25,11 +25,11 @@ export default function useLogs() {
   /* 파생 데이터 */
 
   const filteredLogs = logs.filter(log => {
-    if (selectedDate === 'ALL') return true;
+    if (!selectedDate) return true;
     return log.date === selectedDate;
   });
 
-  const validDates = ['ALL', ...new Set(logs.map(log => log.date))];
+  const validDates = useMemo(() => new Set(logs.map(log => log.date)), [logs]);
 
   /* logs 데이터 요청 */
 

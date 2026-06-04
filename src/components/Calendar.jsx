@@ -43,7 +43,7 @@ export default function Calendar({ validDates, selectedDate, onClickDate }) {
                 date.format('MM') !== displayedDate.format('MM')
                   ? 'notThisMonth'
                   : '';
-              const isValid = validDates.includes(dateKey) ? 'valid' : '';
+              const isValid = validDates.has(dateKey) ? 'valid' : '';
               const isSelected = selectedDate === dateKey ? 'selected' : '';
               return (
                 <div
